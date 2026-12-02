@@ -1,79 +1,54 @@
 import { useEffect, useRef, useState } from "react";
-import YouTube, { type YouTubeProps } from "react-youtube";
 import { Music2 } from "lucide-react";
 import { motion } from "framer-motion";
-
-const YOUTUBE_VIDEO_ID = "_MWEapW4PaE";
 
 type MusicPlayerProps = {
   autoPlay?: boolean;
 };
 
 export default function MusicPlayer({ autoPlay = false }: MusicPlayerProps) {
-  const playerRef = useRef<any>(null);
-  const [isReady, setIsReady] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  const onReady: YouTubeProps["onReady"] = (event) => {
-    playerRef.current = event.target;
-    setIsReady(true);
+  const playMusic = async () => {
+    if (!audioRef.current) return;
 
-    if (autoPlay) {
-      event.target.playVideo();
+    try {
+      await audioRef.current.play();
+      setIsPlaying(true);
+    } catch (error) {
+      console.log("Không thể phát nhạc:", error);
+      setIsPlaying(false);
     }
   };
 
-  const onStateChange: YouTubeProps["onStateChange"] = (event) => {
-    setIsPlaying(event.data === 1);
+  const toggleMusic = async () => {
+    if (!audioRef.current) return;
+
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      await playMusic();
+    }
   };
 
   useEffect(() => {
-    if (!isReady || !playerRef.current) return;
-
     if (autoPlay) {
-      playerRef.current.playVideo();
+      playMusic();
     }
-  }, [autoPlay, isReady]);
-
-  const toggleMusic = () => {
-    const player = playerRef.current;
-    if (!player || !isReady) return;
-
-    if (isPlaying) {
-      player.pauseVideo();
-    } else {
-      player.playVideo();
-    }
-  };
+  }, [autoPlay]);
 
   return (
     <>
-      <div
-        className="fixed pointer-events-none overflow-hidden"
-        style={{
-          width: 200,
-          height: 200,
-          left: -9999,
-          top: 0,
-        }}
-      >
-        <YouTube
-          videoId={YOUTUBE_VIDEO_ID}
-          onReady={onReady}
-          onStateChange={onStateChange}
-          opts={{
-            height: "200",
-            width: "200",
-            playerVars: {
-              autoplay: 0,
-              controls: 0,
-              loop: 1,
-              playlist: YOUTUBE_VIDEO_ID,
-              playsinline: 1,
-            },
-          }}
-        />
-      </div>
+      <audio
+        ref={audioRef}
+        src="/sounds/wedding-music.mp3"
+        loop
+        preload="auto"
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+      />
 
       <motion.button
         type="button"
@@ -86,7 +61,11 @@ export default function MusicPlayer({ autoPlay = false }: MusicPlayerProps) {
           animate={isPlaying ? { rotate: 360 } : { rotate: 0 }}
           transition={
             isPlaying
-              ? { duration: 3, repeat: Infinity, ease: "linear" }
+              ? {
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "linear",
+                }
               : { duration: 0.3 }
           }
         >
