@@ -1,77 +1,86 @@
-import { useEffect, useRef, useState } from "react";
-import { Music2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { Disc3, Music } from "lucide-react";
+import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 
-type MusicPlayerProps = {
-  autoPlay?: boolean;
-};
-
-export default function MusicPlayer({ autoPlay = false }: MusicPlayerProps) {
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-
-  const playMusic = async () => {
-    if (!audioRef.current) return;
-
-    try {
-      await audioRef.current.play();
-      setIsPlaying(true);
-    } catch (error) {
-      console.log("Không thể phát nhạc:", error);
-      setIsPlaying(false);
-    }
-  };
-
-  const toggleMusic = async () => {
-    if (!audioRef.current) return;
-
-    if (isPlaying) {
-      audioRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      await playMusic();
-    }
-  };
-
-  useEffect(() => {
-    if (autoPlay) {
-      playMusic();
-    }
-  }, [autoPlay]);
-
-  return (
-    <>
-      <audio
-        ref={audioRef}
-        src="/sounds/wedding-music.mp3"
-        loop
-        preload="auto"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-      />
-
-      <motion.button
-        type="button"
-        onClick={toggleMusic}
-        className="fixed bottom-5 right-5 z-[999999] flex h-12 w-12 items-center justify-center rounded-full bg-[#46563A] text-white shadow-lg"
-        whileTap={{ scale: 0.9 }}
-        aria-label={isPlaying ? "Tắt nhạc" : "Bật nhạc"}
-      >
-        <motion.div
-          animate={isPlaying ? { rotate: 360 } : { rotate: 0 }}
-          transition={
-            isPlaying
-              ? {
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: "linear",
-                }
-              : { duration: 0.3 }
-          }
-        >
-          <Music2 size={22} />
-        </motion.div>
-      </motion.button>
-    </>
-  );
+export interface MusicPlayerRef {
+  play: () => void;
+  pause: () => void;
+  toggle: () => void;
 }
+
+interface MusicPlayerProps {
+  audioUrl?: string;
+}
+
+const MusicPlayer = forwardRef<MusicPlayerRef, MusicPlayerProps>(
+  ({ audioUrl = "/sounds/wedding-music.mp3" }, ref) => {
+    const audioRef = useRef<HTMLAudioElement>(null);
+    const [isPlaying, setIsPlaying] = useState(false);
+
+    const play = async () => {
+      const audio = audioRef.current;
+      if (!audio) return;
+
+      try {
+        await audio.play();
+        setIsPlaying(true);
+      } catch (error) {
+        console.warn("Không thể phát nhạc:", error);
+        setIsPlaying(false);
+      }
+    };
+
+    const pause = () => {
+      const audio = audioRef.current;
+      if (!audio) return;
+
+      audio.pause();
+      setIsPlaying(false);
+    };
+
+    const toggle = () => {
+      if (audioRef.current?.paused) {
+        void play();
+      } else {
+        pause();
+      }
+    };
+
+    useImperativeHandle(ref, () => ({
+      play,
+      pause,
+      toggle,
+    }));
+
+    return (
+      <>
+        <audio
+          ref={audioRef}
+          src={audioUrl}
+          loop
+          preload="auto"
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onEnded={() => setIsPlaying(false)}
+        />
+
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={isPlaying ? "Tắt nhạc" : "Bật nhạc"}
+          title={isPlaying ? "Tắt nhạc" : "Bật nhạc"}
+          className="fixed bottom-5 right-5 z-[100] flex h-12 w-12 items-center justify-center rounded-full border border-[#D8C69D] bg-[#46563A] text-xl text-white shadow-lg transition hover:scale-105"
+        >
+          {isPlaying ? (
+            <Disc3 size={25} strokeWidth={1.5} className="animate-spin" />
+          ) : (
+            <Music size={24} strokeWidth={1.6} />
+          )}
+        </button>
+      </>
+    );
+  },
+);
+
+MusicPlayer.displayName = "MusicPlayer";
+
+export default MusicPlayer;

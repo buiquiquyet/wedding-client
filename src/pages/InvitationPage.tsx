@@ -1,20 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  Check,
-  Flower2,
-  Heart,
-  MapPin,
-  Music2,
-  Pause,
-  Send,
-  X,
-} from "lucide-react";
+import { Check, Flower2, Heart, MapPin, Send, X } from "lucide-react";
 import { getGuestName } from "../data/guests";
 import { useRef } from "react";
 import FallingHearts from "./FallingHearts";
-import MusicPlayer from "./MusicPlayer";
+import MusicPlayer, { type MusicPlayerRef } from "./MusicPlayer";
 const ASSETS = {
   background: "/images/bg-landing.jpg",
   couple: "/images/an.png",
@@ -169,9 +160,11 @@ function FontNew2({
 /** Cover composition: one viewport tall, all decorative assets are layered independently. */
 function EnvelopeCover({
   guestName,
+  onStartMusic,
   onOpen,
 }: {
   guestName: string;
+  onStartMusic?: () => void;
   onOpen: () => void;
 }) {
   const reduceMotion = useReducedMotion();
@@ -180,18 +173,22 @@ function EnvelopeCover({
   const [pullCard, setPullCard] = useState(false);
   const soundRef = useRef<HTMLAudioElement>(null);
 
-  const heartItems = Array.from({ length: 35 }, (_, index) => {
-    const angle = (index / 35) * Math.PI * 2;
-    const distance = 100 + Math.random() * 100;
+  const heartItems = useMemo(
+    () =>
+      Array.from({ length: 35 }, (_, index) => {
+        const angle = (index / 35) * Math.PI * 2;
+        const distance = 100 + Math.random() * 100;
 
-    return {
-      x: Math.cos(angle) * distance,
-      y: -Math.abs(Math.sin(angle) * distance) - 50 - Math.random() * 130,
-      rotate: Math.random() * 70 - 35,
-      delay: Math.random() * 0.35,
-      size: 13 + Math.random() * 17,
-    };
-  });
+        return {
+          x: Math.cos(angle) * distance,
+          y: -Math.abs(Math.sin(angle) * distance) - 50 - Math.random() * 130,
+          rotate: Math.random() * 70 - 35,
+          delay: Math.random() * 0.35,
+          size: 13 + Math.random() * 17,
+        };
+      }),
+    [],
+  );
 
   const handleOpen = async () => {
     if (isOpening) return;
@@ -199,9 +196,11 @@ function EnvelopeCover({
     setIsOpening(true);
     setShowHearts(true);
 
+    // Gọi ngay trong cú chạm đầu tiên của người dùng
+    onStartMusic?.();
+
     if (soundRef.current) {
       soundRef.current.currentTime = 0;
-
       try {
         await soundRef.current.play();
       } catch (error) {
@@ -209,8 +208,9 @@ function EnvelopeCover({
       }
     }
 
-    // Hiển thị màn trong ngay lập tức
-    onOpen();
+    window.setTimeout(() => {
+      onOpen();
+    }, 750);
   };
 
   return (
@@ -245,7 +245,7 @@ function EnvelopeCover({
           <p className="font-serif text-[clamp(19px,2.1vw,34px)] font-normal tracking-[0.015em] drop-shadow-md">
             TRÂN TRỌNG KÍNH MỜI
           </p>
-          <p className="mt-5 font-['Great_Vibes'] text-[clamp(20px,4vw,42px)] leading-tight drop-shadow-md">
+          <p className="mt-5 font-['Great_Vibes'] text-[clamp(32px,7.5vw,46px)] leading-tight drop-shadow-md">
             {guestName}
           </p>
         </motion.div>
@@ -375,20 +375,27 @@ function EnvelopeCover({
         <motion.img
           src={ASSETS.flowerRight}
           alt=""
-          className="pointer-events-none absolute bottom-[18%] right-[14%] z-20 w-[34%] max-w-[130px] object-contain drop-shadow-lg"
+          className="pointer-events-none absolute bottom-[18%] right-[6%] sm:right-[14%] z-20 w-[34%] max-w-[130px] object-contain drop-shadow-lg"
           initial={reduceMotion ? false : { opacity: 0, x: 25, rotate: 8 }}
           animate={{ opacity: 1, x: 0, rotate: 0 }}
           transition={{ delay: 1.1, duration: 1 }}
         />
-
         <motion.p
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8, duration: 0.9 }}
-          className="absolute bottom-[8%] z-10 font-serif text-[clamp(30px,5.5vw,43px)] tracking-[0.08em] text-white drop-shadow-md"
+          className="absolute bottom-[8%] z-10 font-serif text-[clamp(30px,5.5vw,23px)] tracking-[0.08em] text-white drop-shadow-md"
         >
-          29.11.2026
+          20.12.2026
         </motion.p>
+        {/* <motion.p
+          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8, duration: 0.9 }}
+          className="absolute bottom-[2%] z-10 font-serif text-[clamp(30px,5.5vw,23px)] tracking-[0.08em] text-white drop-shadow-md"
+        >
+          20.12.2026
+        </motion.p> */}
       </div>
     </motion.main>
   );
@@ -461,13 +468,13 @@ function SaveTheDateSection() {
             </p>
 
             <p className="mt-2 font-serif text-[18px] tracking-[0.12em] text-[#46563A]">
-              19 | 12 | 2026
+              20 | 12 | 2026
             </p>
 
             <div className="mt-8 space-y-1 font-serif text-[clamp(22px,6vw,29px)] italic leading-tight text-[#46563A]">
               {FontNew2({ string: "Văn Tuyến", classNameText: "!text-[38px]" })}
               <div className="mx-auto mt-3 h-px w-10 bg-[#B8A477]" />
-              {FontNew2({ string: "Thu Dịu", classNameText: "!text-[38px]" })}
+              {FontNew2({ string: "Thu Diệu", classNameText: "!text-[38px]" })}
             </div>
           </motion.div>
 
@@ -662,16 +669,16 @@ function InvitationCardSection() {
                 <p className="flex justify-end text-[12px] leading-6">
                   Bùi Văn Tuyên
                   <br />
-                  Bùi Văn Tuyên
+                  Bùi Thị Khuê
                 </p>
               </div>
 
               <div className="text-left">
                 <h3 className="mb-2 text-[13px] font-semibold">NHÀ GÁI</h3>
                 <p className="flex justify-start text-[12px] leading-6">
-                  Bùi Văn Tuyên
+                  Phạm Văn Thu
                   <br />
-                  Bùi Văn Tuyên
+                  Nguyễn Thị Thu
                 </p>
               </div>
             </motion.div>
@@ -709,7 +716,7 @@ function InvitationCardSection() {
 
               <p className="font-wedding-script text-[38px] leading-none">&</p>
 
-              {FontNew2({ string: "Thu Dịu", classNameText: "!text-[58px]" })}
+              {FontNew2({ string: "Thu Diệu", classNameText: "!text-[58px]" })}
             </motion.div>
           </Reveal>
           {/* Khung thông tin tiệc */}
@@ -749,7 +756,7 @@ function InvitationCardSection() {
                 <div className="mt-8 text-[12px] uppercase leading-5">
                   Được tổ chức vào lúc
                   <br />
-                  9:00, Chủ Nhật
+                  11:00, Chủ Nhật
                 </div>
 
                 {/* Ngày tháng */}
@@ -758,7 +765,7 @@ function InvitationCardSection() {
 
                   <p className="text-[11px] uppercase">Tháng 12</p>
 
-                  <p className="text-5xl font-light">19</p>
+                  <p className="text-5xl font-light">20</p>
 
                   <p className="text-[11px] uppercase">Năm 2026</p>
 
@@ -766,7 +773,7 @@ function InvitationCardSection() {
                 </div>
 
                 <p className="text-[11px] italic text-[#78845B]">
-                  (Tức ngày 21 tháng 10 năm Bính Ngọ)
+                  (Tức ngày 12 tháng 11 năm Bính Ngọ)
                 </p>
 
                 {/* Địa điểm */}
@@ -774,13 +781,13 @@ function InvitationCardSection() {
                   <h4 className="text-[14px] font-semibold">TƯ GIA NHÀ TRAI</h4>
 
                   <p className="mt-1 text-[12px] leading-5">
-                    Khu liên hợp thể thao Trung Phụ,
+                    175 Phố Cuối - Xã Gia Lộc,
                     <br />
-                    Phường Lạng Giang, TP Bắc Ninh
+                    TP.Hải Phòng
                   </p>
 
                   <motion.a
-                    href="https://www.google.com/maps/@20.8713351,106.3048714,21z?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+                    href="https://redirect.zalo.me/v3/verifyv2/pc?token=OcBnnTfmLmjc2_30t1PLP606xgtP5LLdP0Rkf38&continue=https%3A%2F%2Fmaps.app.goo.gl%2F9tWxuv5JG8kqvWUw7%3Fg_st%3Diz"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-3 flex flex-col items-center"
@@ -837,7 +844,7 @@ function InvitationCardSection() {
                 <div className="mt-8 text-[12px] uppercase leading-5">
                   Được tổ chức vào lúc
                   <br />
-                  9:00, Chủ Nhật
+                  10:30, Chủ Nhật
                 </div>
 
                 {/* Ngày tháng */}
@@ -846,7 +853,7 @@ function InvitationCardSection() {
 
                   <p className="text-[11px] uppercase">Tháng 12</p>
 
-                  <p className="text-5xl font-light">19</p>
+                  <p className="text-5xl font-light">20</p>
 
                   <p className="text-[11px] uppercase">Năm 2026</p>
 
@@ -854,7 +861,7 @@ function InvitationCardSection() {
                 </div>
 
                 <p className="text-[11px] italic text-[#78845B]">
-                  (Tức ngày 21 tháng 10 năm Bính Ngọ)
+                  (Tức ngày 12 tháng 11 năm Bính Ngọ)
                 </p>
 
                 {/* Địa điểm */}
@@ -862,13 +869,13 @@ function InvitationCardSection() {
                   <h4 className="text-[14px] font-semibold">TƯ GIA NHÀ TRAI</h4>
 
                   <p className="mt-1 text-[12px] leading-5">
-                    Khu liên hợp thể thao Trung Phụ,
+                    175 Phố Cuối - Xã Gia Lộc,
                     <br />
-                    Phường Lạng Giang, TP Bắc Ninh
+                    TP.Hải Phòng
                   </p>
 
                   <motion.a
-                    href="https://www.google.com/maps/@20.8713351,106.3048714,21z?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+                    href="https://redirect.zalo.me/v3/verifyv2/pc?token=OcBnnTfmLmjc2_30t1PLP606xgtP5LLdP0Rkf38&continue=https%3A%2F%2Fmaps.app.goo.gl%2F9tWxuv5JG8kqvWUw7%3Fg_st%3Diz"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-3 flex flex-col items-center"
@@ -926,7 +933,7 @@ function TimelineSection() {
       textSide: "right",
     },
     {
-      time: "14:00",
+      time: "10:30",
       title: "LỄ VU QUY",
       image: "/images/ring.png",
       imageSide: "right",
@@ -1069,10 +1076,10 @@ function WeddingGiftSection() {
   const giftAccounts = [
     {
       role: "Chú Rể",
-      name: "TRAN TUAN KIET",
-      bank: "Vietcombank",
-      account: "1023456789",
-      image: "/images/mungcuoi-1.webp",
+      name: "BUI VAN TUYEN",
+      bank: "ViettinBank",
+      account: "100872460631",
+      image: "/images/qr.jpg",
     },
   ];
 
@@ -1255,7 +1262,7 @@ function WeddingGiftSection() {
                     </p>
 
                     {/* Ảnh QR */}
-                    <div className="w-full max-w-[160px] rounded-xl border border-[#E9DED2] bg-white p-2 shadow-md sm:p-3">
+                    <div className="w-full max-w-[360px] rounded-xl border border-[#E9DED2] bg-white p-2 shadow-md sm:p-3">
                       <img
                         src={account.image}
                         alt={`QR ${account.role}`}
@@ -1428,10 +1435,7 @@ function InvitationContent({ guestName }: { guestName: string }) {
             }}
             className="uppercase tracking-[0.4em] text-white"
           >
-            {FontNew2({
-              string: "GETTING MARRIED",
-              classNameText: "!text-[40px]",
-            })}
+            <span className="text-[30px]">GETTING MARRIED</span>
           </motion.div>
         </div>
       </section>
@@ -1498,7 +1502,7 @@ function InvitationContent({ guestName }: { guestName: string }) {
       {/* =========================================
           05. WEDDING ALBUM
       ========================================= */}
-      <section className="relative isolate overflow-hidden  px-5 pT-24">
+      <section className="relative isolate overflow-hidden  px-5 pt-24">
         <img
           src="/images/bg-1.png"
           alt=""
@@ -1753,9 +1757,11 @@ function InvitationContent({ guestName }: { guestName: string }) {
           </p>
 
           <h2 className="mt-7 font-serif text-4xl leading-tight">
-            Văn Tuyến
-            <span className="mx-2 italic text-[#D8C69D]">&</span>
-            Thu Dịu
+            <span className="flex items-center justify-center gap-2">
+              {FontNew2({ string: "Văn Tuyến", classNameText: "!text-[38px]" })}
+              <span className="mx-2 italic text-[#D8C69D]">&</span>
+              {FontNew2({ string: "Thu Diệu", classNameText: "!text-[38px]" })}
+            </span>
           </h2>
 
           <div className="mx-auto my-7 flex items-center justify-center gap-3 text-[#D8C69D]">
@@ -1769,20 +1775,20 @@ function InvitationContent({ guestName }: { guestName: string }) {
           </p>
 
           <p className="mt-8 font-serif text-lg italic text-[#E3E3D2]">
-            With love, Văn Tuyến & Thu Dịu
+            With love, Văn Tuyến & Thu Diệu
           </p>
         </Reveal>
       </footer>
 
       {/* MUSIC BUTTON */}
-      <button
+      {/* <button
         type="button"
         onClick={() => setMusicOn(!musicOn)}
         className="absolute bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-[#B8A477] bg-[#46563A] text-[#F2EDE0] shadow-xl transition hover:scale-105"
         aria-label="Bật tắt nhạc"
       >
         {musicOn ? <Pause size={17} /> : <Music2 size={17} />}
-      </button>
+      </button> */}
     </motion.main>
   );
 }
@@ -1791,6 +1797,7 @@ export default function InvitationPage() {
   const { guestSlug } = useParams();
   const guestName = getGuestName(guestSlug);
   const [opened, setOpened] = useState(false);
+  const musicRef = useRef<MusicPlayerRef>(null);
 
   return (
     <div className="relative min-h-screen bg-[#46563A]">
@@ -1799,6 +1806,7 @@ export default function InvitationPage() {
           <EnvelopeCover
             key="cover"
             guestName={guestName}
+            onStartMusic={() => musicRef.current?.play()}
             onOpen={() => setOpened(true)}
           />
         ) : (
@@ -1814,7 +1822,7 @@ export default function InvitationPage() {
         )}
       </AnimatePresence>
 
-      <MusicPlayer autoPlay={opened} />
+      <MusicPlayer ref={musicRef} audioUrl="/sounds/soundBg.mp3" />
     </div>
   );
 }
