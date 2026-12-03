@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Flower2, Heart, MapPin, Send, X } from "lucide-react";
-import { getGuestName } from "../data/guests";
+import { Flower2, Heart, MapPin, X } from "lucide-react";
 import { useRef } from "react";
 import FallingHearts from "./FallingHearts";
 import MusicPlayer, { type MusicPlayerRef } from "./MusicPlayer";
+import { guestService } from "../services/guest.service";
+import WishForm from "../components/WishForm";
+import WishList from "../components/WishList";
 const ASSETS = {
   background: "/images/bg-landing.jpg",
   couple: "/images/an.png",
@@ -245,7 +247,23 @@ function EnvelopeCover({
           <p className="font-serif text-[clamp(19px,2.1vw,34px)] font-normal tracking-[0.015em] drop-shadow-md">
             TRÂN TRỌNG KÍNH MỜI
           </p>
-          <p className="mt-5 font-['Great_Vibes'] text-[clamp(32px,7.5vw,46px)] leading-tight drop-shadow-md">
+          <p
+            className="
+    mt-5
+    mx-auto
+    w-full
+    max-w-[320px]
+    px-3
+    font-['Great_Vibes']
+    text-[clamp(32px,7.5vw,46px)]
+    leading-[1.5]
+    tracking-[1px]
+    break-words
+    whitespace-normal
+    text-center
+    drop-shadow-md
+  "
+          >
             {guestName}
           </p>
         </motion.div>
@@ -1382,12 +1400,8 @@ function WeddingCalendarSection() {
   );
 }
 
-function InvitationContent({ guestName }: { guestName: string }) {
-  const [musicOn, setMusicOn] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [attendance, setAttendance] = useState("yes");
-  const [message, setMessage] = useState("");
-  const [name, setName] = useState(guestName);
+function InvitationContent({ guestSlug }: { guestSlug: string | undefined }) {
+  const [wishRefreshKey, setWishRefreshKey] = useState(0);
 
   const photos = [
     { id: 1, label: "Our beginning", position: "object-center" },
@@ -1640,110 +1654,11 @@ function InvitationContent({ guestName }: { guestName: string }) {
       {/* =========================================
           08. RSVP
       ========================================= */}
-      <section id="rsvp" className="px-5 pb-12">
-        <SectionTitle
-          eyebrow=""
-          title="Xác nhận tham dự"
-          subtitle="Bạn vui lòng xác nhận để chúng mình chuẩn bị chu đáo hơn nhé."
-        />
-        <img
-          src="/images/bg-1.png"
-          alt=""
-          className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-fill"
-        />
-        <Reveal className="border border-[#B8A477]/60 bg-[#F8F6EF] p-6 shadow-sm">
-          {sent ? (
-            <div className="py-8 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#B8A477]">
-                <Check size={30} className="text-[#78845B]" />
-              </div>
-
-              <h3 className="mt-6 font-serif text-3xl text-[#46563A]">
-                Cảm ơn bạn!
-              </h3>
-
-              <p className="mt-4 text-sm leading-7 text-[#858873]">
-                Phản hồi của bạn đã được ghi nhận trên giao diện mẫu.
-              </p>
-            </div>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSent(true);
-              }}
-              className="space-y-6"
-            >
-              <label className="block">
-                <span className="mb-2 block text-[9px] uppercase tracking-[0.2em] text-[#78845B]">
-                  Tên khách mời
-                </span>
-
-                <input
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full border-b border-[#B8A477]/60 bg-transparent px-1 py-3 text-sm text-[#46563A] outline-none focus:border-[#46563A]"
-                  placeholder="Nhập tên của bạn"
-                />
-              </label>
-
-              <div>
-                <span className="mb-3 block text-[9px] uppercase tracking-[0.2em] text-[#78845B]">
-                  Bạn sẽ tham dự chứ?
-                </span>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setAttendance("yes")}
-                    className={`border px-3 py-3 text-xs transition ${
-                      attendance === "yes"
-                        ? "border-[#46563A] bg-[#46563A] text-white"
-                        : "border-[#B8A477]/60 text-[#46563A]"
-                    }`}
-                  >
-                    Có, mình sẽ đến
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setAttendance("no")}
-                    className={`border px-3 py-3 text-xs transition ${
-                      attendance === "no"
-                        ? "border-[#46563A] bg-[#46563A] text-white"
-                        : "border-[#B8A477]/60 text-[#46563A]"
-                    }`}
-                  >
-                    Rất tiếc, mình bận
-                  </button>
-                </div>
-              </div>
-              <label className="block">
-                <span className="mb-2 block text-[9px] uppercase tracking-[0.2em] text-[#78845B]">
-                  Lời chúc
-                </span>
-
-                <textarea
-                  rows={3}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  className="w-full resize-none border-b border-[#B8A477]/60 bg-transparent px-1 py-3 text-sm text-[#46563A] outline-none focus:border-[#46563A]"
-                  placeholder="Gửi lời chúc đến cô dâu chú rể..."
-                />
-              </label>
-
-              <button
-                type="submit"
-                className="flex w-full items-center justify-center gap-2 bg-[#46563A] px-6 py-4 text-[10px] uppercase tracking-[0.25em] text-white transition hover:bg-[#34432D]"
-              >
-                <Send size={14} />
-                Gửi xác nhận
-              </button>
-            </form>
-          )}
-        </Reveal>
-      </section>
+      <WishList refreshKey={wishRefreshKey} />
+      <WishForm
+        guestSlug={guestSlug}
+        onWishSent={() => setWishRefreshKey((prev) => prev + 1)}
+      />
 
       {/* =========================================
           09. FOOTER
@@ -1771,7 +1686,7 @@ function InvitationContent({ guestName }: { guestName: string }) {
           </div>
 
           <p className="text-[10px] tracking-[0.3em] text-[#D8C69D]">
-            19 · 12 · 2026
+            20 · 12 · 2026
           </p>
 
           <p className="mt-8 font-serif text-lg italic text-[#E3E3D2]">
@@ -1795,7 +1710,40 @@ function InvitationContent({ guestName }: { guestName: string }) {
 
 export default function InvitationPage() {
   const { guestSlug } = useParams();
-  const guestName = getGuestName(guestSlug);
+
+  const [guestName, setGuestName] = useState("Bạn");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchGuest = async () => {
+      // Không có slug thì mặc định là Bạn
+      if (!guestSlug) {
+        setGuestName("Bạn");
+        return;
+      }
+
+      try {
+        const response = await guestService.getBySlug(guestSlug);
+
+        if (isMounted) {
+          setGuestName(response.data.name || "Bạn");
+        }
+      } catch (error) {
+        console.error("Không thể lấy thông tin khách mời:", error);
+
+        if (isMounted) {
+          setGuestName("Bạn");
+        }
+      }
+    };
+
+    fetchGuest();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [guestSlug]);
   const [opened, setOpened] = useState(false);
   const musicRef = useRef<MusicPlayerRef>(null);
 
@@ -1817,7 +1765,7 @@ export default function InvitationPage() {
             className="relative min-h-screen bg-[#F8F7F1]"
           >
             <FallingHearts />
-            <InvitationContent guestName={guestName} />
+            <InvitationContent guestSlug={guestSlug} />
           </motion.div>
         )}
       </AnimatePresence>

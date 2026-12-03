@@ -1,22 +1,24 @@
 export type Guest = {
+  _id?: string;
   slug: string;
   name: string;
+  invitationUrl?: string;
 };
 
-// Mỗi khách mời có một URL riêng: /kvxa/:slug
-// Thêm khách mới bằng cách thêm một object vào danh sách này.
-export const guests: Guest[] = [
-  { slug: "ban-quyet-va-nguoi-thuong", name: "Bạn Quyết và người thương" },
-  { slug: "gia-dinh-anh-minh", name: "Gia đình anh Minh" },
-  { slug: "chi-lan", name: "Chị Lan" },
-];
+/**
+ * Lấy tên khách mời từ slug.
+ *
+ * - Không có slug: mặc định là "Bạn".
+ * - Có slug: trả về tên được truyền vào từ MongoDB.
+ * - Không tìm thấy tên: tạo tên tạm từ slug.
+ */
+export function getGuestName(slug?: string, guestName?: string): string {
+  if (!slug) return "Bạn";
 
-export function getGuestName(slug?: string) {
-  if (!slug) return "Quý khách";
-  const guest = guests.find((item) => item.slug === slug);
-  if (guest) return guest.name;
+  if (guestName?.trim()) {
+    return guestName.trim();
+  }
 
-  // Fallback cho slug chưa có trong danh sách, ví dụ /kvxa/ban-cua-co-dau
   return decodeURIComponent(slug)
     .split("-")
     .filter(Boolean)
@@ -24,6 +26,16 @@ export function getGuestName(slug?: string) {
     .join(" ");
 }
 
-export function createGuestLink(slug: string) {
-  return `${window.location.origin}/vantuyenthudiuwedding/${slug}`;
+/**
+ * Tạo URL thiệp cưới riêng cho khách mời.
+ */
+export function createGuestLink(slug: string): string {
+  const baseUrl = window.location.origin;
+  const route = "/vantuyenthudiuwedding";
+
+  if (!slug?.trim()) {
+    return `${baseUrl}${route}`;
+  }
+
+  return `${baseUrl}${route}/${encodeURIComponent(slug)}`;
 }
