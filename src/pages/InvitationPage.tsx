@@ -490,7 +490,7 @@ function SaveTheDateSection() {
             </p>
 
             <div className="mt-8 space-y-1 font-serif text-[clamp(22px,6vw,29px)] italic leading-tight text-[#46563A]">
-              {FontNew2({ string: "Văn Tuyến", classNameText: "!text-[38px]" })}
+              {FontNew2({ string: "Bùi Tuyến", classNameText: "!text-[38px]" })}
               <div className="mx-auto mt-3 h-px w-10 bg-[#B8A477]" />
               {FontNew2({ string: "Thu Diệu", classNameText: "!text-[38px]" })}
             </div>
@@ -730,7 +730,7 @@ function InvitationCardSection() {
               }}
               className="relative z-10 mt-8 text-[#59633D]"
             >
-              {FontNew2({ string: "Văn Tuyến", classNameText: "!text-[58px]" })}
+              {FontNew2({ string: "Bùi Tuyến", classNameText: "!text-[58px]" })}
 
               <p className="font-wedding-script text-[38px] leading-none">&</p>
 
@@ -1673,7 +1673,7 @@ function InvitationContent({ guestSlug }: { guestSlug: string | undefined }) {
 
           <h2 className="mt-7 font-serif text-4xl leading-tight">
             <span className="flex items-center justify-center gap-2">
-              {FontNew2({ string: "Văn Tuyến", classNameText: "!text-[38px]" })}
+              {FontNew2({ string: "Bùi Tuyến", classNameText: "!text-[38px]" })}
               <span className="mx-2 italic text-[#D8C69D]">&</span>
               {FontNew2({ string: "Thu Diệu", classNameText: "!text-[38px]" })}
             </span>
@@ -1690,7 +1690,7 @@ function InvitationContent({ guestSlug }: { guestSlug: string | undefined }) {
           </p>
 
           <p className="mt-8 font-serif text-lg italic text-[#E3E3D2]">
-            With love, Văn Tuyến & Thu Diệu
+            With love, Bùi Tuyến & Thu Diệu
           </p>
         </Reveal>
       </footer>
